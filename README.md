@@ -5,22 +5,22 @@
 ![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?style=flat&logo=apachemaven&logoColor=white)
 ![Jackson](https://img.shields.io/badge/Jackson-3.3.1-000000?style=flat)
 
-A **Java & Spring Boot** command-line application that consumes the public [Scryfall REST API](https://scryfall.com/docs/api) to search for **Magic: The Gathering** cards, inspect pricing and marketplace links, and query Scryfall catalogs directly from the terminal.
+A **Java & Spring Boot** command-line application that consumes the public [Scryfall REST API](https://scryfall.com/docs/api) to search for **Magic: The Gathering** cards, organize them into an alphabetically sorted search list, and inspect pricing and marketplace links directly from the terminal.
 
-Built as a hands-on study project focusing on REST API consumption with Java's `HttpClient`, JSON deserialization with Jackson 3, and Java Records.
+Built as a hands-on study project focusing on REST API consumption with Java's `HttpClient`, JSON deserialization with Jackson 3, Java Records, and Stream sorting.
 
 ---
 
 ## Features
 
-- **Fuzzy Card Search**: Search for any Magic: The Gathering card by its English name (supports fuzzy matching via Scryfall). Displays:
+- **Fuzzy Card Search**: Search for any Magic: The Gathering card by its English name (supports fuzzy matching via Scryfall) and add it to your session search list.
+- **Sorted Card List View**: Display all searched cards sorted alphabetically (case-insensitive) using Java Streams. Each card shows:
   - Card name and official Scryfall URL
   - Mana cost, card type line, and oracle text
   - Market prices (USD, USD Foil, and MTGO Tix)
   - Direct purchase links (TCGplayer, Cardmarket, and Cardhoarder)
-- **All Cards Catalog**: Retrieves the complete list of Magic: The Gathering card names from Scryfall.
-- **Artist Catalog**: Retrieves the complete list of Magic: The Gathering artists from Scryfall.
-- **Interactive Terminal Menu**: Simple CLI loop powered by Spring Boot's `CommandLineRunner`.
+- **List Management & Submenu**: Clear the card list at any time from the main menu or directly from the list submenu, with automatic cross-platform console clearing.
+- **Interactive Terminal Menu**: Simple CLI flow powered by Spring Boot's `CommandLineRunner` and modern Java `switch` syntax.
 
 ---
 
@@ -28,7 +28,7 @@ Built as a hands-on study project focusing on REST API consumption with Java's `
 
 | Technology | Version / Details |
 | --- | --- |
-| **Java** | 25 (`java.net.http.HttpClient`, Records, Text Blocks) |
+| **Java** | 25 (`java.net.http.HttpClient`, Records, Streams, Text Blocks) |
 | **Spring Boot** | 4.2.0 (`spring-boot-starter`, `CommandLineRunner`) |
 | **Jackson Databind** | 3.3.1 (`tools.jackson.databind.ObjectMapper`) |
 | **Build Tool** | Apache Maven (via included Maven Wrapper) |
@@ -58,13 +58,11 @@ scryfall-mtg-consume/
 
 ---
 
-## Scryfall Endpoints Used
+## Scryfall Endpoint Used
 
 | Feature | Method | Endpoint |
 | --- | --- | --- |
 | Fuzzy Card Search | `GET` | `https://api.scryfall.com/cards/named?fuzzy={name}` |
-| Card Names Catalog | `GET` | `https://api.scryfall.com/catalog/card-names` |
-| Artist Names Catalog | `GET` | `https://api.scryfall.com/catalog/artist-names` |
 
 > **Note:** Requests include a custom `User-Agent` (`Scryfall-consumeApi/v1`) and `Accept: */*` header in accordance with the [Scryfall API guidelines](https://scryfall.com/docs/api).
 
@@ -105,20 +103,19 @@ scryfall-mtg-consume/
 When the application starts, the interactive menu is displayed in the console:
 
 ```text
-*** SELECT ONE OPTION ***
+********** MENU OPTION **********
 
-1. Search a Card
-2. All cards Catalog
-3. Artist Catalog
+1. Add a card to search list
+2. Search list of cards
+3. Clear list
 0. Exit
 
-*************************
+*********************************
 Option: 1
-Type a card in english to search:
-Black Lotus
+Type a card in english to add to list: Black Lotus
 ```
 
-Sample output:
+Selecting option `2` displays all added cards sorted alphabetically, followed by the list submenu:
 
 ```text
 Name: Black Lotus
@@ -130,15 +127,23 @@ Price: USD: ...
 USD Foil: null
 Tix: ...
 Purchase: TCG Player: https://...
-Card Market: ...
+Card Market: https://...
 Card Hoarder: https://...
+
+******* SELECT ONE OPTION *******
+
+1. Clear list
+2. Return to menu
+
+*********************************
+Option:
 ```
 
 ---
 
 ## Acknowledgements
 
-- Card data, prices, and catalogs are provided by the [Scryfall API](https://scryfall.com/docs/api).
+- Card data and prices are provided by the [Scryfall API](https://scryfall.com/docs/api).
 - *Magic: The Gathering* is a trademark of Wizards of the Coast LLC. This project is an unofficial educational project and is not affiliated with Wizards of the Coast or Scryfall.
 
 ---
