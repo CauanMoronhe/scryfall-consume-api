@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 
 public record PurchaseUris(
     @JsonAlias("tcgplayer") String tcgPlayerLink,
-    @JsonAlias("cardMarket") String cardMarketLink,
+    @JsonAlias("cardmarket") String cardMarketLink,
     @JsonAlias("cardhoarder") String cardHoarderLink) {
         @Override
         public final String toString() {
