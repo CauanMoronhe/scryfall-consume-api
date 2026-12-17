@@ -1,10 +1,10 @@
-package com.estudos_api.scryfall_mtg_consume;
+package com.github.scryfall_mtg_api;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-import com.estudos_api.scryfall_mtg_consume.principal.Principal;
+import com.github.scryfall_mtg_api.main.Main;
 
 @SpringBootApplication
 public class ScryfallMtgConsumeApplication implements CommandLineRunner{
@@ -15,7 +15,7 @@ public class ScryfallMtgConsumeApplication implements CommandLineRunner{
 
 	@Override
 	public void run(String... args) throws Exception {
-		Principal principal = new Principal();
+		Main principal = new Main();
 		principal.exibeMenu();
 	}
 }

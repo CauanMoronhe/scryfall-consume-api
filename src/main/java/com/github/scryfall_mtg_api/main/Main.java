@@ -1,4 +1,4 @@
-package com.estudos_api.scryfall_mtg_consume.principal;
+package com.github.scryfall_mtg_api.main;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -7,11 +7,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
-import com.estudos_api.scryfall_mtg_consume.model.CardData;
-import com.estudos_api.scryfall_mtg_consume.service.ConsumeApi;
-import com.estudos_api.scryfall_mtg_consume.service.DataConvert;
+import com.github.scryfall_mtg_api.model.CardData;
+import com.github.scryfall_mtg_api.service.ConsumeApi;
+import com.github.scryfall_mtg_api.service.DataConvert;
 
-public class Principal {
+public class Main {
 
     ConsumeApi consume = new ConsumeApi();
     DataConvert conversor = new DataConvert();

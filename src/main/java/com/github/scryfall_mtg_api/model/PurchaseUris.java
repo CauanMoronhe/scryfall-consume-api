@@ -1,4 +1,4 @@
-package com.estudos_api.scryfall_mtg_consume.model;
+package com.github.scryfall_mtg_api.model;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 

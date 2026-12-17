@@ -1,4 +1,4 @@
-package com.estudos_api.scryfall_mtg_consume.service;
+package com.github.scryfall_mtg_api.service;
 
 import tools.jackson.databind.ObjectMapper;
 

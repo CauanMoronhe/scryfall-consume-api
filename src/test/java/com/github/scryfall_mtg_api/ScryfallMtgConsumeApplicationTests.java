@@ -1,4 +1,4 @@
-package com.estudos_api.scryfall_mtg_consume;
+package com.github.scryfall_mtg_api;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -39,13 +39,13 @@ Built as a hands-on study project focusing on REST API consumption with Java's `
 ## Project Structure
 
 ```text
-scryfall-mtg-consume/
+scryfall-mtg-api/
 ├── pom.xml
 ├── mvnw / mvnw.cmd
-└── src/main/java/com/estudos_api/scryfall_mtg_consume/
+└── src/main/java/com/github/scryfall_mtg_api/
     ├── ScryfallMtgConsumeApplication.java   # Application entry point (CommandLineRunner)
-    ├── principal/
-    │   └── Principal.java                   # Interactive CLI menu and user workflows
+    ├── main/
+    │   └── Main.java                        # Interactive CLI menu and user workflows
     ├── service/
     │   ├── ConsumeApi.java                  # HTTP client wrapper for Scryfall requests
     │   ├── IDataConvert.java                # Generic JSON deserialization interface
