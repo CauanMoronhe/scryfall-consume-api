@@ -1,13 +1,14 @@
 # Scryfall MTG API Consumer
 
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?style=flat&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?style=flat&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.1-6DB33F?style=flat&logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?style=flat&logo=apachemaven&logoColor=white)
 ![Jackson](https://img.shields.io/badge/Jackson-3.3.1-000000?style=flat)
 
-A **Java & Spring Boot** command-line application that consumes the public [Scryfall REST API](https://scryfall.com/docs/api) to search for **Magic: The Gathering** cards, organize them into an alphabetically sorted search list, and inspect pricing and marketplace links directly from the terminal.
+A **Java & Spring Boot** command-line application that consumes the public [Scryfall REST API](https://scryfall.com/docs/api) to search for **Magic: The Gathering** cards, organize them into an alphabetically sorted search list, inspect pricing and marketplace links directly from the terminal, and model card data for **PostgreSQL** persistence with **Spring Data JPA**.
 
-Built as a hands-on study project focusing on REST API consumption with Java's `HttpClient`, JSON deserialization with Jackson 3, Java Records, and Stream sorting.
+Built as a hands-on study project focusing on REST API consumption with Java's `HttpClient`, JSON deserialization with Jackson 3, Java Records, Stream sorting, and JPA/Hibernate entity mapping.
 
 ---
 
@@ -21,6 +22,7 @@ Built as a hands-on study project focusing on REST API consumption with Java's `
   - Direct purchase links (TCGplayer, Cardmarket, and Cardhoarder)
 - **List Management & Submenu**: Clear the card list at any time from the main menu or directly from the list submenu, with automatic cross-platform console clearing.
 - **Interactive Terminal Menu**: Simple CLI flow powered by Spring Boot's `CommandLineRunner` and modern Java `switch` syntax.
+- **JPA & PostgreSQL Persistence Layer**: `Card` entity mapped to PostgreSQL (`mtg_cards`) with Spring Data JPA (`CardRepository`), embedded `PricesCard` pricing data, and multi-type card parsing (`Set<Type>`) supporting complex Scryfall type lines (e.g., `Artifact Creature — Golem`, `Legendary Creature — Elf Druid`, and double-faced cards).
 
 ---
 
@@ -29,7 +31,8 @@ Built as a hands-on study project focusing on REST API consumption with Java's `
 | Technology | Version / Details |
 | --- | --- |
 | **Java** | 25 (`java.net.http.HttpClient`, Records, Streams, Text Blocks) |
-| **Spring Boot** | 4.2.0 (`spring-boot-starter`, `CommandLineRunner`) |
+| **Spring Boot** | 4.2.1 (`spring-boot-starter`, `spring-boot-starter-data-jpa`, `CommandLineRunner`) |
+| **Database** | PostgreSQL (`org.postgresql:postgresql`, Hibernate JPA) |
 | **Jackson Databind** | 3.3.1 (`tools.jackson.databind.ObjectMapper`) |
 | **Build Tool** | Apache Maven (via included Maven Wrapper) |
 | **External API** | [Scryfall API](https://api.scryfall.com) |
@@ -42,18 +45,25 @@ Built as a hands-on study project focusing on REST API consumption with Java's `
 scryfall-mtg-api/
 ├── pom.xml
 ├── mvnw / mvnw.cmd
-└── src/main/java/com/github/scryfall_mtg_api/
-    ├── ScryfallMtgConsumeApplication.java   # Application entry point (CommandLineRunner)
-    ├── main/
-    │   └── Main.java                        # Interactive CLI menu and user workflows
-    ├── service/
-    │   ├── ConsumeApi.java                  # HTTP client wrapper for Scryfall requests
-    │   ├── IDataConvert.java                # Generic JSON deserialization interface
-    │   └── DataConvert.java                 # Jackson-based JSON-to-Record converter
-    └── model/
-        ├── CardData.java                    # Card metadata record
-        ├── PricesCard.java                  # Card pricing record (USD, Foil, Tix)
-        └── PurchaseUris.java                # Marketplace purchase URLs record
+└── src/main/
+    ├── resources/
+    │   └── application.properties           # PostgreSQL & Hibernate JPA configuration
+    └── java/com/github/scryfall_mtg_api/
+        ├── ScryfallMtgConsumeApplication.java   # Application entry point (CommandLineRunner)
+        ├── main/
+        │   └── Main.java                        # Interactive CLI menu and user workflows
+        ├── service/
+        │   ├── ConsumeApi.java                  # HTTP client wrapper for Scryfall requests
+        │   ├── IDataConvert.java                # Generic JSON deserialization interface
+        │   └── DataConvert.java                 # Jackson-based JSON-to-Record converter
+        ├── repository/
+        │   └── CardRepository.java              # Spring Data JPA repository for Card
+        └── model/
+            ├── Card.java                        # JPA entity mapped to mtg_cards
+            ├── Type.java                        # Card type enum with multi-type parser
+            ├── CardData.java                    # Card metadata DTO record
+            ├── PricesCard.java                  # @Embeddable card pricing record (USD, Foil, Tix)
+            └── PurchaseUris.java                # Marketplace purchase URLs record
 ```
 
 ---
@@ -73,6 +83,7 @@ scryfall-mtg-api/
 ### Prerequisites
 
 - **JDK 25** or higher installed and configured in your `PATH`
+- **PostgreSQL** running locally with a database named `scryfall_mtg`
 - **Git** (to clone the repository)
 - Internet connection to reach `https://api.scryfall.com`
 
@@ -85,7 +96,20 @@ scryfall-mtg-api/
    cd scryfall-consume-api
    ```
 
-2. **Run with the Maven Wrapper:**
+2. **Configure the database:**
+
+   Create the `scryfall_mtg` database in PostgreSQL and set the `DB_PASSWORD` environment variable with your PostgreSQL password (optionally override `DB_HOST`, `DB_NAME`, and `DB_USER`, which default to `localhost`, `scryfall_mtg`, and `postgres` in `src/main/resources/application.properties`).
+
+   - **Windows (PowerShell):**
+     ```powershell
+     $env:DB_PASSWORD="your_postgres_password"
+     ```
+   - **Linux / macOS:**
+     ```bash
+     export DB_PASSWORD="your_postgres_password"
+     ```
+
+3. **Run with the Maven Wrapper:**
 
    - **Windows (PowerShell / CMD):**
      ```powershell

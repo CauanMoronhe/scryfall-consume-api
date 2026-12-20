@@ -3,6 +3,9 @@ package com.github.scryfall_mtg_api.model;
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import jakarta.persistence.Embeddable;
+
+@Embeddable()
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PricesCard(
     @JsonAlias("usd") String dolar,
