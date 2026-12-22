@@ -21,7 +21,7 @@ import jakarta.persistence.Table;
 public class Card {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
     @Column(unique = true)
     private String cardName;
     @ElementCollection(fetch = FetchType.EAGER)
@@ -96,10 +96,10 @@ public class Card {
     @Override
     public String toString() {
         return
-        "Type = " + this.cardType +
-        ", Name = " + this.cardName +
-        ", Text = " + this.cardText +
-        ", Mana Cost = " + this.manaCost +
-        ", Card Price = " + this.cardPrice;
+        "\nType = " + this.cardType +
+        "\nName = " + this.cardName +
+        "\nText = " + this.cardText +
+        "\nMana Cost = " + this.manaCost +
+        "\nCard Price = " + this.cardPrice;
     }
 }

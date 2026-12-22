@@ -2,12 +2,13 @@ package com.github.scryfall_mtg_api.main;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
+import com.github.scryfall_mtg_api.model.Card;
 import com.github.scryfall_mtg_api.model.CardData;
+import com.github.scryfall_mtg_api.repository.CardRepository;
 import com.github.scryfall_mtg_api.service.ConsumeApi;
 import com.github.scryfall_mtg_api.service.DataConvert;
 
@@ -17,11 +18,15 @@ public class Main {
     DataConvert conversor = new DataConvert();
     Scanner input = new Scanner(System.in);
 
-    List<CardData> cardList = new ArrayList<>();
-
     private String json;
 
     private final String SEARCH_BASE_URL = "https://api.scryfall.com/cards/named?fuzzy=";
+
+    private CardRepository repository;
+
+    public Main(CardRepository repository) {
+        this.repository = repository;
+    }
 
     public void exibeMenu() {
         var menuOption = "-1";
@@ -29,9 +34,9 @@ public class Main {
             System.out.println("""
                     ********** MENU OPTION **********
 
-                    1. Add a card to search list
-                    2. Search list of cards
-                    3. Clear list
+                    1. Add a card the shopping cart
+                    2. Search card shopping cart
+                    3. Clear cart
                     0. Exit
 
                     *********************************
@@ -41,13 +46,8 @@ public class Main {
             menuOption = input.nextLine();
             switch (menuOption) {
                 case "1" -> addToCardList();
-                case "2" -> {
-                    showListCards();
-                    if (!cardList.isEmpty()) {
-                        subMenuList();
-                    }
-                }
-                case "3" -> clearList();
+                case "2" -> showListCards();
+                case "3" -> clearShoppingCart();
                 case "0" -> clearConsoleSO();
                 default -> System.out.println("Invalid Option! Try again.");
             }
@@ -56,30 +56,32 @@ public class Main {
 
     public void addToCardList() {
         clearConsoleSO();
-        System.out.print("Type a card in english to add to list: ");
+        System.out.print("Type a card in english to add to the shopping cart: ");
         var cardOption = URLEncoder.encode(input.nextLine().trim(), StandardCharsets.UTF_8);
         var adressApi = SEARCH_BASE_URL + cardOption;
         json = consume.obtainData(adressApi);
         var cardFilter = conversor.obtainData(json, CardData.class);
-        cardList.add(cardFilter);
+        Card card = new Card(cardFilter);
+        repository.save(card);
     }
 
     public void showListCards() {
-        if (cardList.isEmpty()) {
-            clearConsoleSO();
-            System.out.println("The list is empty!");
+        clearConsoleSO();
+        List<Card> cards = repository.findAll();
+        if (cards.isEmpty()) {
+            System.out.println("The shopping cart is empty!");
         } else {
-            clearConsoleSO();
-            cardList.stream()
-                    .sorted(Comparator.comparing(CardData::name, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
+            cards.stream()
+                    .sorted(Comparator.comparing(Card::getCardName))
                     .forEach(System.out::println);
+            subMenuList();
         }
     }
 
-    public void clearList() {
+    public void clearShoppingCart() {
         clearConsoleSO();
-        cardList.clear();
-        System.out.println("The list is now empty");
+        repository.deleteAll();
+        System.out.println("The shopping cart is now empty");
     }
 
     public static void clearConsoleSO() {
@@ -110,7 +112,7 @@ public class Main {
             System.out.print("Option: ");
             anotherMenuOption = input.nextLine();
             switch (anotherMenuOption) {
-                case "1" -> clearList();
+                case "1" -> clearShoppingCart();
                 case "2" -> clearConsoleSO();
                 default -> System.out.println("Invalid Option! Try again");
             }

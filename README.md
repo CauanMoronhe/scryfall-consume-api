@@ -6,21 +6,20 @@
 ![Maven](https://img.shields.io/badge/Maven-Wrapper-C71A36?style=flat&logo=apachemaven&logoColor=white)
 ![Jackson](https://img.shields.io/badge/Jackson-3.3.1-000000?style=flat)
 
-A **Java & Spring Boot** command-line application that consumes the public [Scryfall REST API](https://scryfall.com/docs/api) to search for **Magic: The Gathering** cards, organize them into an alphabetically sorted search list, inspect pricing and marketplace links directly from the terminal, and model card data for **PostgreSQL** persistence with **Spring Data JPA**.
+A **Java & Spring Boot** command-line application that consumes the public [Scryfall REST API](https://scryfall.com/docs/api) to search for **Magic: The Gathering** cards, persist them in a **PostgreSQL** shopping cart using **Spring Data JPA**, and inspect card details and pricing directly from the terminal.
 
-Built as a hands-on study project focusing on REST API consumption with Java's `HttpClient`, JSON deserialization with Jackson 3, Java Records, Stream sorting, and JPA/Hibernate entity mapping.
+Built as a hands-on study project focusing on REST API consumption with Java's `HttpClient`, JSON deserialization with Jackson 3, Java Records, Stream sorting, and JPA/Hibernate entity persistence.
 
 ---
 
 ## Features
 
-- **Fuzzy Card Search**: Search for any Magic: The Gathering card by its English name (supports fuzzy matching via Scryfall) and add it to your session search list.
-- **Sorted Card List View**: Display all searched cards sorted alphabetically (case-insensitive) using Java Streams. Each card shows:
-  - Card name and official Scryfall URL
-  - Mana cost, card type line, and oracle text
+- **Fuzzy Card Search & Persistence**: Search for any Magic: The Gathering card by its English name (supports fuzzy matching via Scryfall) and save it directly to PostgreSQL via `CardRepository`.
+- **Sorted Shopping Cart View**: Load all saved cards from the database and display them sorted alphabetically using Java Streams. Each card shows:
+  - Card type(s) (parsed into `Set<Type>`) and card name
+  - Oracle text and mana cost
   - Market prices (USD, USD Foil, and MTGO Tix)
-  - Direct purchase links (TCGplayer, Cardmarket, and Cardhoarder)
-- **List Management & Submenu**: Clear the card list at any time from the main menu or directly from the list submenu, with automatic cross-platform console clearing.
+- **Cart Management & Submenu**: Clear all saved cards from the database at any time from the main menu or directly from the cart submenu, with automatic cross-platform console clearing.
 - **Interactive Terminal Menu**: Simple CLI flow powered by Spring Boot's `CommandLineRunner` and modern Java `switch` syntax.
 - **JPA & PostgreSQL Persistence Layer**: `Card` entity mapped to PostgreSQL (`mtg_cards`) with Spring Data JPA (`CardRepository`), embedded `PricesCard` pricing data, and multi-type card parsing (`Set<Type>`) supporting complex Scryfall type lines (e.g., `Artifact Creature — Golem`, `Legendary Creature — Elf Druid`, and double-faced cards).
 
@@ -83,7 +82,7 @@ scryfall-mtg-api/
 ### Prerequisites
 
 - **JDK 25** or higher installed and configured in your `PATH`
-- **PostgreSQL** running locally with a database named `scryfall_mtg`
+- **PostgreSQL** running locally with a database created for the application
 - **Git** (to clone the repository)
 - Internet connection to reach `https://api.scryfall.com`
 
@@ -98,15 +97,21 @@ scryfall-mtg-api/
 
 2. **Configure the database:**
 
-   Create the `scryfall_mtg` database in PostgreSQL and set the `DB_PASSWORD` environment variable with your PostgreSQL password (optionally override `DB_HOST`, `DB_NAME`, and `DB_USER`, which default to `localhost`, `scryfall_mtg`, and `postgres` in `src/main/resources/application.properties`).
+   Create a PostgreSQL database and set the required environment variables used by `src/main/resources/application.properties` (`DB_HOST`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`).
 
    - **Windows (PowerShell):**
      ```powershell
-     $env:DB_PASSWORD="your_postgres_password"
+     $env:DB_HOST="your_db_host"
+     $env:DB_NAME="your_db_name"
+     $env:DB_USER="your_db_user"
+     $env:DB_PASSWORD="your_db_password"
      ```
    - **Linux / macOS:**
      ```bash
-     export DB_PASSWORD="your_postgres_password"
+     export DB_HOST="your_db_host"
+     export DB_NAME="your_db_name"
+     export DB_USER="your_db_user"
+     export DB_PASSWORD="your_db_password"
      ```
 
 3. **Run with the Maven Wrapper:**
@@ -129,30 +134,26 @@ When the application starts, the interactive menu is displayed in the console:
 ```text
 ********** MENU OPTION **********
 
-1. Add a card to search list
-2. Search list of cards
-3. Clear list
+1. Add a card the shopping cart
+2. Search card shopping cart
+3. Clear cart
 0. Exit
 
 *********************************
 Option: 1
-Type a card in english to add to list: Black Lotus
+Type a card in english to add to the shopping cart: Black Lotus
 ```
 
-Selecting option `2` displays all added cards sorted alphabetically, followed by the list submenu:
+Selecting option `2` displays all saved cards from PostgreSQL sorted alphabetically, followed by the submenu:
 
 ```text
-Name: Black Lotus
-More infos: https://scryfall.com/card/...
-Mana Cost: {0}
-Type: Artifact
-Text Box: {T}, Sacrifice this artifact: Add three mana of any one color.
-Price: USD: ...
+Type = [ARTIFACT]
+Name = Black Lotus
+Text = {T}, Sacrifice this artifact: Add three mana of any one color.
+Mana Cost = {0}
+Card Price = USD: ...
 USD Foil: null
 Tix: ...
-Purchase: TCG Player: https://...
-Card Market: https://...
-Card Hoarder: https://...
 
 ******* SELECT ONE OPTION *******
 
