@@ -17,7 +17,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table (name = "mtg_cards")
+@Table(name = "mtg_cards")
 public class Card {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,7 +43,8 @@ public class Card {
         this.cardPrice = cardData.price();
     }
 
-    public Card() {}
+    public Card() {
+    }
 
     public long getId() {
         return id;
@@ -95,11 +96,10 @@ public class Card {
 
     @Override
     public String toString() {
-        return
-        "\nType = " + this.cardType +
-        "\nName = " + this.cardName +
-        "\nText = " + this.cardText +
-        "\nMana Cost = " + this.manaCost +
-        "\nCard Price = " + this.cardPrice;
+        return "\nType = " + this.cardType +
+                "\nName = " + this.cardName +
+                "\nText = " + this.cardText +
+                "\nMana Cost = " + this.manaCost +
+                "\nCard Price = " + this.cardPrice;
     }
 }

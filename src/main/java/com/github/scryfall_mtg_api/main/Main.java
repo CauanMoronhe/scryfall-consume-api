@@ -4,6 +4,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 import com.github.scryfall_mtg_api.model.Card;
@@ -36,7 +37,8 @@ public class Main {
 
                     1. Add a card the shopping cart
                     2. Search card shopping cart
-                    3. Clear cart
+                    3. Remove one card
+                    4. Clear cart
                     0. Exit
 
                     *********************************
@@ -47,7 +49,8 @@ public class Main {
             switch (menuOption) {
                 case "1" -> addToCardList();
                 case "2" -> showListCards();
-                case "3" -> clearShoppingCart();
+                case "3" -> removeOneCard();
+                case "4" -> clearShoppingCart();
                 case "0" -> clearConsoleSO();
                 default -> System.out.println("Invalid Option! Try again.");
             }
@@ -78,6 +81,28 @@ public class Main {
         }
     }
 
+    public void removeOneCard() {
+        clearConsoleSO();
+        List<Card> cards = repository.findAll();
+        if (cards.isEmpty()) {
+            System.out.println("The shopping cart is empty!");
+        } else {
+            cards.stream()
+                    .sorted(Comparator.comparing(Card::getCardName))
+                    .forEach(System.out::println);
+            System.out.print("Type the name of the card you want to remove: ");
+            var optionRemove = input.nextLine();
+            clearConsoleSO();
+            Optional<Card> card = repository.findByCardNameIgnoreCase(optionRemove);
+            if (!card.isPresent()) {
+                System.out.println("Card not found");
+            } else {
+                repository.delete(card.get());
+                System.out.println("Card removed from the shopping cart!");
+            }
+        }
+    }
+
     public void clearShoppingCart() {
         clearConsoleSO();
         repository.deleteAll();
@@ -103,8 +128,9 @@ public class Main {
             System.out.println("""
                     ******* SELECT ONE OPTION *******
 
-                    1. Clear list
-                    2. Return to menu
+                    1. Remove one card
+                    2. Clear list
+                    3. Return to menu
 
                     *********************************
                     """);
@@ -112,8 +138,9 @@ public class Main {
             System.out.print("Option: ");
             anotherMenuOption = input.nextLine();
             switch (anotherMenuOption) {
-                case "1" -> clearShoppingCart();
-                case "2" -> clearConsoleSO();
+                case "1" -> removeOneCard();
+                case "2" -> clearShoppingCart();
+                case "3" -> clearConsoleSO();
                 default -> System.out.println("Invalid Option! Try again");
             }
         }
