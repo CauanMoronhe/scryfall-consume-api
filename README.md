@@ -19,7 +19,7 @@ Built as a hands-on study project focusing on REST API consumption with Java's `
   - Card type(s) (parsed into `Set<Type>`) and card name
   - Oracle text and mana cost
   - Market prices (USD, USD Foil, and MTGO Tix)
-- **Cart Management & Submenu**: Clear all saved cards from the database at any time from the main menu or directly from the cart submenu, with automatic cross-platform console clearing.
+- **Cart Management & Submenu**: Remove a single card by name (case-insensitive lookup via `findByCardNameIgnoreCase`) or clear all saved cards from the database, from either the main menu or the cart submenu, with automatic cross-platform console clearing.
 - **Interactive Terminal Menu**: Simple CLI flow powered by Spring Boot's `CommandLineRunner` and modern Java `switch` syntax.
 - **JPA & PostgreSQL Persistence Layer**: `Card` entity mapped to PostgreSQL (`mtg_cards`) with Spring Data JPA (`CardRepository`), embedded `PricesCard` pricing data, and multi-type card parsing (`Set<Type>`) supporting complex Scryfall type lines (e.g., `Artifact Creature — Golem`, `Legendary Creature — Elf Druid`, and double-faced cards).
 
@@ -136,7 +136,8 @@ When the application starts, the interactive menu is displayed in the console:
 
 1. Add a card the shopping cart
 2. Search card shopping cart
-3. Clear cart
+3. Remove one card
+4. Clear cart
 0. Exit
 
 *********************************
@@ -157,8 +158,9 @@ Tix: ...
 
 ******* SELECT ONE OPTION *******
 
-1. Clear list
-2. Return to menu
+1. Remove one card
+2. Clear list
+3. Return to menu
 
 *********************************
 Option:
